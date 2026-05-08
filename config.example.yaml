@@ -1,0 +1,101 @@
+# ============================================================================
+# Evion — Configuration
+# ============================================================================
+# Copy this file to config.yaml and adjust values for your setup.
+# Environment variables can be referenced as: ${ENV_VAR_NAME}
+# ============================================================================
+
+# --- Core runtime settings ---
+core:
+  data_dir: "data"                    # Directory for runtime data (created automatically)
+  log_level: "INFO"                   # Default log level: DEBUG, INFO, WARNING, ERROR
+  shutdown_timeout: 10.0              # Seconds to wait for graceful shutdown
+
+# --- LLM provider settings ---
+llm:
+  provider: "gemini"                  # LLM provider (currently only gemini)
+  model: "gemini-2.5-pro"            # Model identifier
+  api_key: "${GEMINI_API_KEY}"        # Set GEMINI_API_KEY in your environment
+  temperature: 0.7                    # Sampling temperature (0.0 = deterministic)
+  max_tokens: 8192                    # Maximum output tokens
+
+# --- Agent loop settings ---
+agent:
+  model: "gemini-2.5-pro"            # Gemini model for the agent (overrides llm.model)
+  temperature: 0.7                    # Sampling temperature for agent responses
+  max_tokens: 8192                    # Max output tokens per response
+  max_reflection_retries: 3           # Max self-reflection retries per task
+  personality: "You are helpful, precise, and proactive."
+
+# --- Tool system settings ---
+tools:
+  terminal_enabled: true              # Allow agent to execute terminal commands
+  terminal_blocklist: []              # Commands to block (e.g., ["rm -rf /", "format"])
+  terminal_timeout: 30                # Default terminal timeout in seconds
+  mcp_servers: []                     # MCP servers to connect at startup
+  # Example MCP server config:
+  # mcp_servers:
+  #   - id: filesystem
+  #     transport: stdio
+  #     command: ["npx", "@modelcontextprotocol/server-filesystem", "/allowed/path"]
+  #   - id: github
+  #     transport: stdio
+  #     command: ["npx", "@modelcontextprotocol/server-github"]
+  #     env:
+  #       GITHUB_TOKEN: "${GITHUB_TOKEN}"
+  auto_build: false                   # Allow agent to propose building new tools
+  tools_dir: "tools"                  # Directory for self-built MCP servers
+
+# --- Memory subsystem ---
+memory:
+  db_path: "data/evion.db"           # SQLite database path
+  fts_enabled: true                   # Enable full-text search (FTS5)
+  event_retention_days: 30            # Days to keep episodic events before cleanup
+  memory_retention_days: 90           # Days to keep memory records before cleanup
+  max_context_tokens: 4000            # Max tokens for ContextBuilder output per task
+  stale_procedure_days: 30            # Days of inactivity before procedure is marked stale
+
+# --- User profile (optional pre-seeded values) ---
+# These values seed the profile on first run, skipping interactive setup.
+# Leave empty or omit to let the agent learn organically or ask on first run.
+profile:
+  name: ""                            # User's name
+  timezone: ""                        # Timezone (e.g. "UTC+5")
+  language: ""                        # Preferred language
+  location: ""                        # General location
+  response_style: ""                  # concise, verbose, or balanced
+  communication_style: ""             # formal, casual, etc.
+
+# --- Autonomy gate (adaptive trust) ---
+autonomy:
+  enabled: true                       # Enable the autonomy gate
+  approval_timeout: 300               # Seconds to wait for user approval (5 min)
+  trust_decay_days: 30                # Days of inactivity before trust decays
+  emergency_categories:               # Categories that ALWAYS require approval
+    - financial
+    - destructive
+
+# --- Connectors (background monitors) ---
+connectors:
+  enabled: []                         # Connectors to activate: ["telegram", "trading"]
+
+# --- Watchers (proactive condition monitors) ---
+watchers:
+  default_interval: 60                # Default polling interval in seconds
+  max_consecutive_failures: 3         # Pause watcher after N consecutive check failures
+
+# --- Notifications ---
+notifications:
+  digest_interval: 900                # Low-priority digest interval in seconds (0 to disable)
+  dedup_cooldown: 300                 # Don't repeat same notification within N seconds
+
+# --- Logging ---
+logging:
+  level: "INFO"                       # Global log level
+  file: "data/evion.log"             # Log file path (JSON format)
+  components:                         # Per-component log level overrides
+    core: "INFO"
+    agent: "INFO"
+    tools: "INFO"
+    memory: "INFO"
+    connectors: "INFO"
